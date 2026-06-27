@@ -32,23 +32,49 @@ export default async function handler(req, res) {
       }
     };
 
-    const runRes = await fetch(
-      `https://api.apify.com/v2/acts/haketa~autotrader-scraper/run-sync-get-dataset-items?token=${APIFY_KEY}&timeout=55`,
+    // Step 1: Start the run
+    const startRes = await fetch(
+      `https://api.apify.com/v2/acts/haketa~autotrader-scraper/runs?token=${APIFY_KEY}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
-        signal: AbortSignal.timeout(58000),
       }
     );
+    const startData = await startRes.json();
+    const runId = startData?.data?.id;
 
-    const items = await runRes.json();
+    if (!runId) {
+      return res.status(500).json({ ok: false, error: 'Failed to start run', raw: startData });
+    }
+
+    // Step 2: Poll until finished (max 50 seconds)
+    let status = 'RUNNING';
+    let attempts = 0;
+    while (status === 'RUNNING' || status === 'READY') {
+      await new Promise(r => setTimeout(r, 4000));
+      attempts++;
+      if (attempts > 12) break;
+
+      const statusRes = await fetch(
+        `https://api.apify.com/v2/acts/haketa~autotrader-scraper/runs/${runId}?token=${APIFY_KEY}`
+      );
+      const statusData = await statusRes.json();
+      status = statusData?.data?.status;
+    }
+
+    // Step 3: Get results
+    const datasetId = startData?.data?.defaultDatasetId;
+    const itemsRes = await fetch(
+      `https://api.apify.com/v2/datasets/${datasetId}/items?token=${APIFY_KEY}&limit=10`
+    );
+    const items = await itemsRes.json();
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(200).json({
         ok: true, count: 0, listings: [],
         sources: { autotrader_count: 0, ebay_count: 0 },
-        debug: { status: runRes.status, items_type: typeof items }
+        debug: { run_status: status, run_id: runId, items_count: Array.isArray(items) ? items.length : 0 }
       });
     }
 
@@ -60,7 +86,7 @@ export default async function handler(req, res) {
       year: String(item.year || ''),
       location: item.location || 'UK',
       url: item.url || 'https://www.autotrader.co.uk',
-      dealer: item.dealerName || item.sellerType || '',
+      dealer: item.dealerName || '',
       priceIndicator: item.priceIndicator || '',
       transmission: item.transmission || '',
       fuel: item.fuelType || '',
