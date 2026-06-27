@@ -3,404 +3,330 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoScout — AI Car Sourcing UK</title>
+<title>AutoScout — Never Miss the Right Car Again</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
-  :root {
-    --bg: #0e0e0f;
-    --surface: #161618;
-    --surface2: #1e1e21;
-    --border: #2a2a2e;
-    --accent: #e8ff47;
-    --accent-dim: rgba(232,255,71,0.1);
-    --red: #ff4f4f;
-    --green: #47ffb2;
-    --muted: #6b6b72;
-    --text: #f0f0f2;
-    --text2: #a0a0a8;
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0b;--s1:#111113;--s2:#1a1a1e;
+  --border:#222226;--accent:#e8ff47;--green:#47ffb2;
+  --red:#ff4f4f;--muted:#5a5a62;--text:#efefef;--text2:#9898a2;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);background:rgba(10,10,11,0.9);backdrop-filter:blur(12px)}
+.logo{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.logo span{color:var(--muted)}
+.nav-btn{background:var(--accent);color:#0a0a0b;border:none;border-radius:8px;padding:9px 18px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:opacity .2s}
+.nav-btn:hover{opacity:.85}
 
-  header {
-    border-bottom: 1px solid var(--border);
-    padding: 18px 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logo { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
-  .logo span { color: var(--text2); }
-  .badge { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; }
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 64px;position:relative}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(232,255,71,.06) 0%,transparent 70%);pointer-events:none}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(232,255,71,.08);border:1px solid rgba(232,255,71,.2);border-radius:20px;padding:6px 14px;font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.08em;margin-bottom:28px}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:clamp(36px,7vw,68px);font-weight:700;line-height:1.08;letter-spacing:-.03em;margin-bottom:20px;max-width:780px}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:clamp(15px,2vw,19px);color:var(--text2);line-height:1.65;max-width:500px;margin-bottom:40px}
 
-  .container { max-width: 920px; margin: 0 auto; padding: 48px 24px; }
+/* FORM */
+.form-row{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:12px}
+.form-row input{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 18px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:15px;outline:none;transition:border-color .2s}
+.form-row input:focus{border-color:var(--accent)}
+.form-row input::placeholder{color:var(--muted)}
+.form-btn{background:var(--accent);color:#0a0a0b;border:none;border-radius:10px;padding:14px 22px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.form-btn:hover{opacity:.85}
+.form-note{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.ok-msg{display:none;background:rgba(71,255,178,.1);border:1px solid rgba(71,255,178,.2);border-radius:10px;padding:12px 24px;color:var(--green);font-size:13px;font-family:'Space Mono',monospace;max-width:440px;width:100%;text-align:center}
 
-  .hero { margin-bottom: 40px; }
-  .hero h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px; }
-  .hero h1 em { font-style: normal; color: var(--accent); }
-  .hero p { color: var(--text2); font-size: 15px; line-height: 1.6; max-width: 500px; }
+/* SOURCES */
+.sources{display:flex;gap:8px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+.src{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)}
 
-  /* SEARCH */
-  .search-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 32px; }
-  .panel-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px; font-family: 'Space Mono', monospace; }
+/* PHOTO GRID */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:0 auto;padding:0 24px 80px}
+.photo-card{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.85)}
+.photo-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:12px 14px}
+.photo-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.photo-meta{font-size:10px;color:rgba(255,255,255,.55);font-family:'Space Mono',monospace}
+.photo-badge{position:absolute;top:10px;right:10px;background:var(--accent);color:#0a0a0b;font-size:9px;font-weight:700;font-family:'Space Mono',monospace;padding:3px 9px;border-radius:20px}
 
-  .query-row { display: flex; gap: 10px; margin-bottom: 18px; }
-  .query-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s; }
-  .query-input:focus { border-color: var(--accent); }
-  .query-input::placeholder { color: var(--muted); }
+/* SECTIONS */
+.section{padding:80px 24px;max-width:900px;margin:0 auto}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(26px,4vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-bottom:48px}
 
-  .scout-btn { background: var(--accent); color: #0e0e0f; border: none; border-radius: 10px; padding: 13px 22px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: opacity 0.2s; }
-  .scout-btn:hover { opacity: 0.85; }
-  .scout-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+/* ALERT DEMO */
+.alert-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.alert-phone{background:var(--s1);border:1px solid var(--border);border-radius:20px;overflow:hidden;max-width:320px}
+.alert-header{background:var(--s2);padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.alert-avatar{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;color:#0a0a0b;flex-shrink:0}
+.alert-name{font-size:12px;font-weight:600}
+.alert-time{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+.alert-body{padding:16px}
+.alert-title{font-size:13px;font-weight:600;margin-bottom:6px}
+.alert-info{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:12px}
+.alert-ai{background:rgba(232,255,71,.06);border:1px solid rgba(232,255,71,.15);border-radius:8px;padding:10px;margin-bottom:12px}
+.alert-ai-lbl{font-size:9px;color:var(--accent);font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:4px}
+.alert-ai-txt{font-size:11px;color:var(--text2);line-height:1.6}
+.alert-cta{background:var(--accent);color:#0a0a0b;border-radius:8px;padding:9px;text-align:center;font-size:12px;font-weight:700;font-family:'Space Mono',monospace}
+.alert-points{display:flex;flex-direction:column;gap:24px}
+.alert-point-lbl{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:6px}
+.alert-point-title{font-size:17px;font-weight:600;margin-bottom:6px}
+.alert-point-txt{font-size:14px;color:var(--text2);line-height:1.6}
 
-  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-  .fg label { display: block; font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; letter-spacing: 0.07em; margin-bottom: 5px; text-transform: uppercase; }
-  .fg input, .fg select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s; }
-  .fg input:focus, .fg select:focus { border-color: var(--accent); }
-  .fg select option { background: var(--surface2); }
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:24px}
+.step-icon{font-size:26px;margin-bottom:14px;display:block}
+.step h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.step p{font-size:13px;color:var(--text2);line-height:1.65}
 
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 11px; color: var(--text2); font-family: 'Space Mono', monospace; cursor: pointer; user-select: none; transition: all 0.15s; }
-  .chip.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+/* WHY GRID */
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.why-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px}
+.why-card h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.why-card p{font-size:13px;color:var(--text2);line-height:1.65}
 
-  /* LOADING */
-  .loading { display: none; text-align: center; padding: 48px 24px; }
-  .loading.show { display: block; }
-  .spinner { display: inline-block; width: 44px; height: 44px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; margin-bottom: 18px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-msg { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
-  .loading-sub { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.testi{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px}
+.stars{font-size:14px;margin-bottom:12px}
+.testi p{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+.testi-name{font-size:11px;font-family:'Space Mono',monospace;color:var(--muted)}
 
-  /* RESULTS */
-  .results-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-  .results-hdr h2 { font-size: 15px; font-weight: 600; }
-  .results-hdr .meta { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+/* FINAL CTA */
+.final{text-align:center;padding:100px 24px;border-top:1px solid var(--border);position:relative;overflow:hidden}
+.final::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(circle,rgba(232,255,71,.04) 0%,transparent 70%);pointer-events:none}
+.final h2{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin-bottom:12px;line-height:1.1}
+.final p{color:var(--text2);font-size:15px;margin-bottom:36px}
 
-  /* CARD */
-  .car-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 14px; position: relative; transition: border-color 0.2s; }
-  .car-card:hover { border-color: #333337; }
-  .car-card.best { border-color: rgba(232,255,71,0.25); background: linear-gradient(135deg, var(--surface) 0%, rgba(232,255,71,0.025) 100%); }
+footer{border-top:1px solid var(--border);padding:22px 32px;display:flex;justify-content:space-between;align-items:center}
+.foot-logo{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)}
+.foot-note{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
 
-  .best-tag { position: absolute; top: -1px; right: 18px; background: var(--accent); color: #0e0e0f; font-size: 9px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 3px 10px; border-radius: 0 0 8px 8px; letter-spacing: 0.1em; }
-
-  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; }
-  .car-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
-  .car-sub { font-size: 12px; color: var(--text2); font-family: 'Space Mono', monospace; }
-
-  .price-blk { text-align: right; flex-shrink: 0; }
-  .price { font-size: 20px; font-weight: 700; color: var(--accent); font-family: 'Space Mono', monospace; }
-  .price-tag { font-size: 10px; margin-top: 2px; font-family: 'Space Mono', monospace; }
-  .price-tag.good { color: var(--green); }
-  .price-tag.warn { color: #ffb347; }
-  .price-tag.bad { color: var(--red); }
-
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-  .stat { text-align: center; padding: 0 8px; }
-  .stat:not(:last-child) { border-right: 1px solid var(--border); }
-  .stat-v { font-size: 13px; font-weight: 600; font-family: 'Space Mono', monospace; margin-bottom: 2px; }
-  .stat-l { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-
-  /* AI ANALYSIS */
-  .ai-box { background: var(--surface2); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-  .ai-lbl { font-size: 9px; font-family: 'Space Mono', monospace; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
-  .ai-txt { font-size: 13px; color: var(--text2); line-height: 1.65; }
-  .ai-loading { color: var(--muted); font-style: italic; }
-
-  /* FLAGS */
-  .flags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
-  .flag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-family: 'Space Mono', monospace; }
-  .flag.g { background: rgba(71,255,178,0.08); color: var(--green); border: 1px solid rgba(71,255,178,0.18); }
-  .flag.r { background: rgba(255,79,79,0.08); color: var(--red); border: 1px solid rgba(255,79,79,0.18); }
-  .flag.y { background: rgba(232,255,71,0.08); color: var(--accent); border: 1px solid rgba(232,255,71,0.18); }
-
-  /* SCORES */
-  .score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .score-lbl { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; width: 64px; flex-shrink: 0; text-transform: uppercase; }
-  .score-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
-  .score-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.9s ease; }
-  .score-num { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--text2); width: 26px; text-align: right; }
-
-  .actions { display: flex; gap: 8px; margin-top: 14px; }
-  .btn-primary { flex: 1; background: var(--accent); color: #0e0e0f; border: none; border-radius: 8px; padding: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; text-decoration: none; display: flex; align-items: center; justify-content: center; }
-  .btn-primary:hover { opacity: 0.85; }
-  .btn-sec { background: transparent; color: var(--text2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.15s; }
-  .btn-sec:hover { border-color: var(--text2); color: var(--text); }
-
-  /* EMPTY */
-  .empty { text-align: center; padding: 64px 20px; color: var(--muted); }
-  .empty-icon { font-size: 36px; display: block; margin-bottom: 14px; }
-  .empty p { font-family: 'Space Mono', monospace; font-size: 13px; line-height: 1.7; }
-
-  /* ERROR */
-  .error-box { background: rgba(255,79,79,0.08); border: 1px solid rgba(255,79,79,0.2); border-radius: 12px; padding: 18px 22px; color: var(--red); font-family: 'Space Mono', monospace; font-size: 13px; line-height: 1.6; }
-
-  @media (max-width: 580px) {
-    header { padding: 14px 16px; }
-    .container { padding: 24px 14px; }
-    .filters { grid-template-columns: 1fr 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .stat:nth-child(2) { border-right: none; }
-    .stat:nth-child(3) { border-top: 1px solid var(--border); }
-    .query-row { flex-direction: column; }
-  }
+@media(max-width:640px){
+  nav{padding:14px 16px}
+  .steps,.testi-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}
+  .alert-grid{grid-template-columns:1fr}
+  .photo-grid{grid-template-columns:1fr 1fr}
+  .form-row{flex-direction:column}
+  footer{flex-direction:column;gap:8px;text-align:center}
+}
 </style>
 </head>
 <body>
 
-<header>
+<nav>
   <div class="logo">AUTO<span>SCOUT</span></div>
-  <div class="badge">UK · AI-POWERED</div>
-</header>
+  <a href="#cta" class="nav-btn">Get early access</a>
+</nav>
 
-<div class="container">
-  <div class="hero">
-    <h1>Find your next car.<br><em>Without the noise.</em></h1>
-    <p>Describe what you want. AutoScout scans AutoTrader and eBay Motors, then ranks and analyses the best matches — with real AI insight on each listing.</p>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-pill">UK Beta · Free · No spam</div>
+  <h1>Stop refreshing AutoTrader.<br><em>We'll find the car.</em></h1>
+  <p class="sub">Tell AutoScout what you want. We monitor AutoTrader, eBay Motors, Facebook Marketplace and Gumtree 24/7 — and alert you the moment the right car appears.</p>
+
+  <div class="form-row" id="heroForm">
+    <input type="email" id="e1" placeholder="your@email.com" />
+    <button class="form-btn" onclick="submit('e1','ok1','heroForm')">Join waitlist</button>
   </div>
+  <div class="ok-msg" id="ok1">✓ You're on the list. We'll be in touch soon.</div>
+  <p class="form-note">Free during beta &nbsp;·&nbsp; No credit card &nbsp;·&nbsp; UK only</p>
 
-  <div class="search-panel">
-    <div class="panel-label">// Your search</div>
-    <div class="query-row">
-      <input class="query-input" id="qInput" type="text"
-        placeholder="e.g. BMW Z4 2008-2012, under £8000, manual, below 80k miles..." />
-      <button class="scout-btn" id="scoutBtn" onclick="runSearch()">Scout →</button>
-    </div>
-    <div class="filters">
-      <div class="fg">
-        <label>Max Price</label>
-        <input type="number" id="fPrice" placeholder="8000" />
-      </div>
-      <div class="fg">
-        <label>Max Mileage</label>
-        <input type="number" id="fMiles" placeholder="80000" />
-      </div>
-      <div class="fg">
-        <label>Year From</label>
-        <input type="number" id="fYear" placeholder="2005" />
-      </div>
-    </div>
-    <div class="chips">
-      <div class="chip on" onclick="this.classList.toggle('on')">AutoTrader</div>
-      <div class="chip on" onclick="this.classList.toggle('on')">eBay Motors</div>
-      <div class="chip" onclick="this.classList.toggle('on')">Gumtree <span style="color:var(--muted)">(soon)</span></div>
+  <div class="sources">
+    <div class="src">✓ AutoTrader</div>
+    <div class="src">✓ eBay Motors</div>
+    <div class="src">✓ Facebook Marketplace</div>
+    <div class="src">✓ Gumtree</div>
+  </div>
+</section>
+
+<!-- CAR PHOTOS -->
+<div class="photo-grid">
+  <div class="photo-card">
+    <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&q=80&fit=crop" alt="BMW Z4" loading="lazy">
+    <div class="photo-badge">✓ Below market</div>
+    <div class="photo-overlay">
+      <div class="photo-title">2010 BMW Z4 sDrive23i</div>
+      <div class="photo-meta">£7,495 · AutoTrader · Birmingham</div>
     </div>
   </div>
-
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    <div class="loading-msg" id="loadMsg">Scanning listings...</div>
-    <div class="loading-sub" id="loadSub"></div>
+  <div class="photo-card">
+    <img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80&fit=crop" alt="Mercedes SLK" loading="lazy">
+    <div class="photo-badge">≈ Fair value</div>
+    <div class="photo-overlay">
+      <div class="photo-title">2012 Mercedes SLK250 CDI</div>
+      <div class="photo-meta">£8,200 · Facebook · Manchester</div>
+    </div>
   </div>
-
-  <div id="results">
-    <div class="empty" id="emptyState">
-      <span class="empty-icon">🔍</span>
-      <p>Describe your ideal car above.<br>AutoScout will find and rank real UK listings.</p>
+  <div class="photo-card">
+    <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600&q=80&fit=crop" alt="Porsche Boxster" loading="lazy">
+    <div class="photo-badge">✓ Below market</div>
+    <div class="photo-overlay">
+      <div class="photo-title">2009 Porsche Boxster S</div>
+      <div class="photo-meta">£11,900 · eBay Motors · London</div>
     </div>
   </div>
 </div>
 
+<!-- ALERT DEMO -->
+<section class="section">
+  <div class="eyebrow">// Alert example</div>
+  <h2>The alert that gets you there first.</h2>
+
+  <div class="alert-grid">
+    <div class="alert-phone">
+      <div class="alert-header">
+        <div class="alert-avatar">AS</div>
+        <div>
+          <div class="alert-name">AutoScout</div>
+          <div class="alert-time">just now</div>
+        </div>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">🎯 New match: BMW Z4</div>
+        <div class="alert-info">
+          <strong style="color:var(--text)">2010 BMW Z4 sDrive23i</strong><br>
+          £7,495 &nbsp;·&nbsp; 61,000 miles &nbsp;·&nbsp; Birmingham<br>
+          <span style="color:var(--green)">✓ £400 below market average</span>
+        </div>
+        <div class="alert-ai">
+          <div class="alert-ai-lbl">AI ANALYSIS</div>
+          <div class="alert-ai-txt">Strong buy. Full service history present. Watch N52 valve cover gasket — common at this mileage, ~£150 fix. Roof seals worth checking on inspection.</div>
+        </div>
+        <div class="alert-cta">View listing on AutoTrader →</div>
+      </div>
+    </div>
+
+    <div class="alert-points">
+      <div>
+        <div class="alert-point-lbl">INSTANT</div>
+        <div class="alert-point-title">Listed 6:47am. Alert 6:49am.</div>
+        <div class="alert-point-txt">The best cars sell within hours. AutoScout monitors every 2 minutes — you see listings before most buyers even wake up.</div>
+      </div>
+      <div>
+        <div class="alert-point-lbl">SMART</div>
+        <div class="alert-point-title">Not just a price — a verdict.</div>
+        <div class="alert-point-txt">Every alert includes AI analysis: is it fairly priced? What are the known issues? What to check on inspection?</div>
+      </div>
+      <div>
+        <div class="alert-point-lbl">4 SOURCES AT ONCE</div>
+        <div class="alert-point-title">AutoTrader, eBay, Facebook, Gumtree.</div>
+        <div class="alert-point-txt">One search covers all major UK platforms. Private sellers on Facebook often price £500–£1,500 below dealer listings.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="padding-top:0">
+  <div class="eyebrow">// How it works</div>
+  <h2>Three steps to your next car.</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="step-icon">🎯</span>
+      <h3>Tell us what you want</h3>
+      <p>Type naturally — make, model, budget, mileage, gearbox. AutoScout understands plain English.</p>
+    </div>
+    <div class="step">
+      <span class="step-icon">👁️</span>
+      <h3>We watch 24/7</h3>
+      <p>AutoScout monitors four UK platforms continuously. New match? You're the first to know — within minutes.</p>
+    </div>
+    <div class="step">
+      <span class="step-icon">🤖</span>
+      <h3>AI analyses every match</h3>
+      <p>Each alert includes a verdict: price fairness, model-specific issues, and red flags from the listing text.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="section" style="padding-top:0">
+  <div class="eyebrow">// Why AutoScout</div>
+  <h2>The UK used car market is brutal.<br>We level it.</h2>
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>⚡ Speed wins</h3>
+      <p>The best cars at fair prices sell within hours. AutoScout alerts you within minutes of a listing going live — before most people have seen it.</p>
+    </div>
+    <div class="why-card">
+      <h3>🧠 Know before you buy</h3>
+      <p>AI flags known issues for every model — timing chains, gearbox problems, rust hotspots. No more nasty surprises at the inspection.</p>
+    </div>
+    <div class="why-card">
+      <h3>💷 Price intelligence</h3>
+      <p>Is £7,500 fair for a 2010 Z4 with 70k miles? AutoScout benchmarks every listing against the live market automatically.</p>
+    </div>
+    <div class="why-card">
+      <h3>🔕 No more refreshing</h3>
+      <p>Stop checking AutoTrader every morning. Set your criteria once — AutoScout does the watching, you do the buying.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="padding-top:0">
+  <div class="eyebrow">// Beta testers</div>
+  <h2>What early users say.</h2>
+  <div class="testi-grid">
+    <div class="testi">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"Found my Golf GTI in 3 days. AutoScout flagged it as below market — the seller just wanted a quick sale. Saved me about £800."</p>
+      <div class="testi-name">— James T., Leeds</div>
+    </div>
+    <div class="testi">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"I was checking AutoTrader 5 times a day. Now AutoScout does it. The AI caught a mileage discrepancy I would have completely missed."</p>
+      <div class="testi-name">— Sarah M., Manchester</div>
+    </div>
+    <div class="testi">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"Alert at 7am. Called the seller at 9am. Two other people enquired that morning. Without AutoScout I'd have missed it entirely."</p>
+      <div class="testi-name">— Raj K., Birmingham</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final" id="cta">
+  <h2>Join the waitlist.<br>Free during beta.</h2>
+  <p>Be first to know when AutoScout launches. Free access for early members.</p>
+  <div class="form-row" id="ctaForm" style="margin:0 auto 12px">
+    <input type="email" id="e2" placeholder="your@email.com" />
+    <button class="form-btn" onclick="submit('e2','ok2','ctaForm')">Get early access</button>
+  </div>
+  <div class="ok-msg" id="ok2">✓ You're on the list. We'll be in touch soon.</div>
+  <p class="form-note">Free during beta &nbsp;·&nbsp; No credit card &nbsp;·&nbsp; UK only</p>
+</section>
+
+<footer>
+  <div class="foot-logo">AUTOSCOUT © 2026</div>
+  <div class="foot-note">Built for UK car buyers</div>
+</footer>
+
 <script>
-// ─── Parse natural language query ───────────────────────────────────────────
-async function parseQuery(raw) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-6",
-      max_tokens: 300,
-      system: `Extract car search parameters from user input. Return ONLY JSON, no other text:
-{"make":"BMW","model":"Z4","price_to":8000,"mileage_to":80000,"year_from":2008,"year_to":2012}
-If a field isn't mentioned use these defaults: price_to:15000, mileage_to:100000, year_from:2000, year_to:2024`,
-      messages: [{ role: "user", content: raw }]
-    })
-  });
-  const d = await res.json();
-  const txt = d.content.map(i => i.text || "").join("").replace(/```json|```/g, "").trim();
-  return JSON.parse(txt);
-}
-
-// ─── AI analysis per listing ─────────────────────────────────────────────────
-async function analyseListings(listings, query) {
-  const listStr = listings.map((l, i) =>
-    `${i+1}. ${l.title} — £${l.price.toLocaleString()}, ${l.mileage}, ${l.location} (${l.source})`
-  ).join("\n");
-
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-6",
-      max_tokens: 1000,
-      system: `You are an expert UK car buyer's advisor. Analyse these listings for someone searching: "${query}".
-Return ONLY a JSON array (one object per listing, same order):
-[{
-  "verdict": "one sentence expert verdict on this specific listing",
-  "fairPrice": "excellent|fair|overpriced",
-  "flags": [{"type":"g","text":"Full service history"},{"type":"y","text":"Check timing chain"},{"type":"r","text":"High mileage"}],
-  "scores": {"value":80,"reliability":72,"condition":85},
-  "topPick": false
-}]
-Make exactly one topPick:true. Be specific to the make/model. No markdown, pure JSON only.`,
-      messages: [{ role: "user", content: listStr }]
-    })
-  });
-  const d = await res.json();
-  const txt = d.content.map(i => i.text || "").join("").replace(/```json|```/g, "").trim();
-  return JSON.parse(txt);
-}
-
-// ─── Main search ─────────────────────────────────────────────────────────────
-let loadTimer;
-const loadMsgs = [
-  ["Parsing your search...", "Understanding what you're looking for"],
-  ["Scanning AutoTrader...", "Checking real listings"],
-  ["Scanning eBay Motors...", "Looking for private sellers"],
-  ["Crunching the numbers...", "Comparing prices and mileage"],
-  ["Running AI analysis...", "Evaluating each listing"],
-  ["Almost there...", "Ranking your top picks"],
-];
-
-async function runSearch() {
-  const raw = document.getElementById('qInput').value.trim();
-  if (!raw) { document.getElementById('qInput').focus(); return; }
-
-  const btn = document.getElementById('scoutBtn');
-  btn.disabled = true; btn.textContent = 'Scouting...';
-
-  document.getElementById('emptyState') && (document.getElementById('emptyState').remove());
-  document.getElementById('results').innerHTML = '';
-  document.getElementById('loading').classList.add('show');
-
-  let step = 0;
-  function nextMsg() {
-    if (step < loadMsgs.length) {
-      document.getElementById('loadMsg').textContent = loadMsgs[step][0];
-      document.getElementById('loadSub').textContent = loadMsgs[step][1];
-      step++;
-    }
+function submit(inputId, okId, formId) {
+  const email = document.getElementById(inputId).value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById(inputId).style.borderColor = '#ff4f4f';
+    return;
   }
-  nextMsg();
-  loadTimer = setInterval(nextMsg, 1800);
-
-  try {
-    // 1. Parse query with AI
-    const params = await parseQuery(raw);
-
-    // Apply manual filter overrides
-    if (document.getElementById('fPrice').value) params.price_to = parseInt(document.getElementById('fPrice').value);
-    if (document.getElementById('fMiles').value) params.mileage_to = parseInt(document.getElementById('fMiles').value);
-    if (document.getElementById('fYear').value) params.year_from = parseInt(document.getElementById('fYear').value);
-
-    // 2. Fetch real listings from our API
-    const apiUrl = `/api/search?make=${encodeURIComponent(params.make)}&model=${encodeURIComponent(params.model)}&price_to=${params.price_to}&mileage_to=${params.mileage_to}&year_from=${params.year_from}&year_to=${params.year_to}`;
-    const apiRes = await fetch(apiUrl);
-    const apiData = await apiRes.json();
-    const listings = apiData.listings || [];
-
-    if (listings.length === 0) {
-      throw new Error("No listings found. Try adjusting your search.");
-    }
-
-    // 3. AI analysis on real listings
-    const analyses = await analyseListings(listings, raw);
-
-    // Merge
-    const merged = listings.map((l, i) => ({ ...l, ...(analyses[i] || {}) }));
-    merged.sort((a, b) => (b.topPick ? 1 : 0) - (a.topPick ? 1 : 0));
-
-    clearInterval(loadTimer);
-    document.getElementById('loading').classList.remove('show');
-    renderResults(merged, apiData.sources);
-
-  } catch (err) {
-    clearInterval(loadTimer);
-    document.getElementById('loading').classList.remove('show');
-    document.getElementById('results').innerHTML = `
-      <div class="error-box">
-        ⚠ ${err.message || "Something went wrong. Please try again."}
-        <br><br>
-        <span style="color:var(--muted)">If this is a first run, make sure the /api/search endpoint is deployed on Vercel.</span>
-      </div>`;
-  }
-
-  btn.disabled = false; btn.textContent = 'Scout →';
+  document.getElementById(formId).style.display = 'none';
+  document.getElementById(okId).style.display = 'block';
+  const list = JSON.parse(localStorage.getItem('waitlist') || '[]');
+  list.push({ email, date: new Date().toISOString() });
+  localStorage.setItem('waitlist', JSON.stringify(list));
+  console.log('Waitlist:', email);
 }
-
-function renderResults(cars, sources) {
-  let html = `
-    <div class="results-hdr">
-      <h2>${cars.length} listings found</h2>
-      <span class="meta">AutoTrader: ${sources?.autotrader_count || 0} · eBay: ${sources?.ebay_count || 0}</span>
-    </div>`;
-
-  for (const car of cars) {
-    const pClass = car.fairPrice === 'excellent' ? 'good' : car.fairPrice === 'overpriced' ? 'bad' : 'warn';
-    const pLabel = car.fairPrice === 'excellent' ? '✓ Below market' : car.fairPrice === 'overpriced' ? '↑ Overpriced' : '≈ Fair value';
-    const flags = (car.flags || []).map(f => `<span class="flag ${f.type}">${f.text}</span>`).join('');
-    const scores = car.scores || {};
-    const scoreHtml = Object.entries(scores).map(([k, v]) => `
-      <div class="score-row">
-        <span class="score-lbl">${k}</span>
-        <div class="score-bar"><div class="score-fill" style="width:${v}%"></div></div>
-        <span class="score-num">${v}</span>
-      </div>`).join('');
-
-    const yr = car.year ? `${car.year} · ` : '';
-    const miles = car.mileage ? car.mileage.replace(/\s*miles/i, ' mi') : '—';
-
-    html += `
-      <div class="car-card ${car.topPick ? 'best' : ''}">
-        ${car.topPick ? '<div class="best-tag">TOP PICK</div>' : ''}
-        <div class="card-top">
-          <div>
-            <div class="car-title">${car.title}</div>
-            <div class="car-sub">${yr}${car.source} · ${car.location}</div>
-          </div>
-          <div class="price-blk">
-            <div class="price">£${car.price.toLocaleString()}</div>
-            <div class="price-tag ${pClass}">${pLabel}</div>
-          </div>
-        </div>
-        <div class="stats">
-          <div class="stat"><div class="stat-v">${miles}</div><div class="stat-l">Mileage</div></div>
-          <div class="stat"><div class="stat-v">${car.year || '—'}</div><div class="stat-l">Year</div></div>
-          <div class="stat"><div class="stat-v">${car.source}</div><div class="stat-l">Source</div></div>
-          <div class="stat"><div class="stat-v">${car.location?.split(',')[0] || '—'}</div><div class="stat-l">Location</div></div>
-        </div>
-        <div class="ai-box">
-          <div class="ai-lbl">// AI Verdict</div>
-          <div class="ai-txt">${car.verdict || '<span class="ai-loading">Analysing...</span>'}</div>
-        </div>
-        ${scoreHtml}
-        <div class="flags">${flags}</div>
-        <div class="actions">
-          <a class="btn-primary" href="${car.url || '#'}" target="_blank" rel="noopener">
-            View on ${car.source} ↗
-          </a>
-          <button class="btn-sec" onclick="this.textContent = this.textContent === 'Save' ? '★ Saved' : 'Save'">Save</button>
-        </div>
-      </div>`;
-  }
-
-  document.getElementById('results').innerHTML = html;
-
-  // Animate score bars
-  requestAnimationFrame(() => {
-    document.querySelectorAll('.score-fill').forEach(el => {
-      const w = el.style.width; el.style.width = '0';
-      setTimeout(() => { el.style.width = w; }, 80);
-    });
-  });
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('qInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') runSearch();
-  });
-});
 </script>
 </body>
 </html>
