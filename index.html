@@ -289,10 +289,12 @@ function submit(inputId, okId, formId) {
   }
   document.getElementById(formId).style.display = 'none';
   document.getElementById(okId).style.display = 'block';
+  const FORM_ID = '1FAIpQLSe0YpoLVmqP9WQflZu1Jez2xBX1kwmLhSIrH3jpNJ2k0HP83g';
+  const ENTRY_ID = 'entry.1544624234';
+  fetch(`https://docs.google.com/forms/d/e/${FORM_ID}/formResponse?${ENTRY_ID}=${encodeURIComponent(email)}&submit=Submit`, { method: 'POST', mode: 'no-cors' });
   const list = JSON.parse(localStorage.getItem('waitlist') || '[]');
   list.push({ email, date: new Date().toISOString() });
   localStorage.setItem('waitlist', JSON.stringify(list));
-  console.log('Waitlist:', email);
 }
 </script>
 </body>
